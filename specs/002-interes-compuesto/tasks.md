@@ -155,7 +155,7 @@ Sitio estático en `public/`, scripts en `public/js/`, pruebas en `test/`, docum
 - [X] T034 [US5] Aviso en `public/js/app.js` cuando un enlace de interés compuesto (`#c=`) llega a crédito, con enlace a la otra calculadora
 - [X] T035 [US5] `wrangler.jsonc`: agregar `calculadoras.tocaltepetl.org` como segundo `custom_domain` (el principal), conservar `calculadora-prestamo.tocaltepetl.org` **sin redirección** (research R2) y el nombre del Worker; cambiar `SITIO` en `public/js/pdf.js` al dominio nuevo y actualizar la huella de T001 en el mismo commit, con nota de que el único cambio es el dominio; URL del ambiente en `.github/workflows/release.yml` y `.github/workflows/desplegar.yml`
 - [X] T036 [US5] Regenerar `public/og.png` desde `assets/brand/og.svg` con «Calculadoras: crédito e interés compuesto» y el dominio nuevo; verificar que no la ignore git
-- [ ] T037 [US5] Renombrar el repo a `tocaltepetl/calculadoras` con `gh repo rename` (cuenta `tocaltepetl-dev`), actualizar el remoto, la página principal del repo, y los enlaces a GitHub en `public/**/*.html`, `README.md`, `docs/*.md`, `.github/scripts/siguiente-version.sh`
+- [X] T037 [US5] Renombrar el repo a `tocaltepetl/calculadoras` con `gh repo rename` (cuenta `tocaltepetl-dev`), actualizar el remoto, la página principal del repo, y los enlaces a GitHub en `public/**/*.html`, `README.md`, `docs/*.md`, `.github/scripts/siguiente-version.sh`
 
 **Checkpoint**: sitio completo con dos calculadoras.
 
