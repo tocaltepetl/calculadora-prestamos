@@ -7,10 +7,9 @@
  */
 (function (raiz, fabrica) {
   'use strict';
-  var modulo = fabrica();
-  if (typeof module === 'object' && module.exports) module.exports = modulo;
-  else raiz.CreditoCore = modulo;
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = fabrica(require('./comun.js'));
+  else raiz.CreditoCore = fabrica(raiz.CalculoComun);
+})(typeof self !== 'undefined' ? self : this, function (Comun) {
   'use strict';
 
   var PERIODOS_POR_ANIO = { semanal: 52, catorcenal: 26, quincenal: 24, mensual: 12 };
@@ -31,38 +30,13 @@
     mensual: { plural: 'mensuales', singular: 'mensual', cada: 'cada mes' },
   };
 
-  // ---------- Utilidades ----------
+  // ---------- Utilidades (las comunes viven en comun.js) ----------
 
-  /** Redondeo medio hacia arriba (lejos de cero) a entero. */
-  function redondear(x) {
-    var s = x < 0 ? -1 : 1;
-    return s * Math.floor(Math.abs(x) + 0.5 + 1e-9);
-  }
-
-  function esObjeto(x) {
-    return x !== null && typeof x === 'object' && !Array.isArray(x);
-  }
-
-  /** Convierte «$76,000.00», «84 %», « 3.5 » o un número en número; NaN si no se puede. */
-  function aNumero(valor) {
-    if (typeof valor === 'number') return isFinite(valor) ? valor : NaN;
-    if (typeof valor !== 'string') return NaN;
-    var t = valor.replace(/[\s$,%]/g, '');
-    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
-    return Number(t);
-  }
-
-  function decimales(x) {
-    var t = String(x);
-    var i = t.indexOf('.');
-    return i < 0 ? 0 : t.length - i - 1;
-  }
-
-  function pad(n, ancho) {
-    var t = String(n);
-    while (t.length < ancho) t = '0' + t;
-    return t;
-  }
+  var redondear = Comun.redondear;
+  var esObjeto = Comun.esObjeto;
+  var aNumero = Comun.leerNumero;
+  var decimales = Comun.decimales;
+  var pad = Comun.pad;
 
   function diasDelMes(anio, mes) {
     // mes 1..12
@@ -94,37 +68,12 @@
     return aIso(anio, mes, dia);
   }
 
-  // ---------- Formato ----------
+  // ---------- Formato (comun.js) ----------
 
-  function conMiles(entero) {
-    return String(entero).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  }
-
-  /** 7600000 → «$76,000.00»; negativos con «−». */
-  function formatoPesos(centavos) {
-    var c = Math.round(centavos);
-    var signo = c < 0 ? '−' : '';
-    c = Math.abs(c);
-    return signo + '$' + conMiles(Math.floor(c / 100)) + '.' + pad(c % 100, 2);
-  }
-
-  /** «2026-11-15» → «15/11/2026». */
-  function formatoFecha(iso) {
-    var p = partesFecha(iso);
-    return pad(p.dia, 2) + '/' + pad(p.mes, 2) + '/' + p.anio;
-  }
-
-  /** 84 → «84»; 84.5 → «84.5»; 2080 → «2,080». Hasta 4 decimales. */
-  function formatoNumero(x) {
-    var t = String(Math.round(x * 10000) / 10000);
-    var partes = t.split('.');
-    return conMiles(partes[0]) + (partes[1] ? '.' + partes[1] : '');
-  }
-
-  /** Centavos a texto de pesos para formularios y enlaces: 7600000 → «76000», 7600050 → «76000.5». */
-  function aTextoPesos(centavos) {
-    return String(Math.round(centavos) / 100);
-  }
+  var formatoPesos = Comun.formatoPesos;
+  var formatoFecha = Comun.formatoFecha;
+  var formatoNumero = Comun.formatoNumero;
+  var aTextoPesos = Comun.aTextoPesos;
 
   // ---------- Plazo y fechas ----------
 
@@ -476,16 +425,7 @@
     var base = esSimulacion(porDefecto) ? porDefecto : valoresPorDefecto();
     var entrada = aFormulario(base);
     var ignorados = [];
-    var valores = {};
-    var t = typeof texto === 'string' ? texto.replace(/^#/, '') : '';
-    t.split('&').forEach(function (par) {
-      if (!par) return;
-      var i = par.indexOf('=');
-      var clave = i < 0 ? par : par.slice(0, i);
-      var valor = '';
-      try { valor = decodeURIComponent(i < 0 ? '' : par.slice(i + 1)); } catch (err) { valor = '\u0000'; }
-      valores[clave] = valor;
-    });
+    var valores = Comun.leerPares(texto);
     if (valores.v !== String(VERSION_FORMATO)) {
       return { simulacion: base, ignorados: Object.keys(valores).length ? ['v'] : [] };
     }

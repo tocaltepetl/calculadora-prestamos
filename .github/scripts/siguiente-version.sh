@@ -13,7 +13,7 @@ set -euo pipefail
 
 notas=${1:?falta el archivo de notas}
 ref=${2:-HEAD}
-repo_url="https://github.com/${GITHUB_REPOSITORY:-tocaltepetl/calculadora-prestamos}"
+repo_url="https://github.com/${GITHUB_REPOSITORY:-tocaltepetl/calculadoras}"
 
 ultimo=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname --merged "$ref" | head -1)
 if [ -n "$ultimo" ]; then rango="$ultimo..$ref"; else rango="$ref"; ultimo="v0.0.0"; fi

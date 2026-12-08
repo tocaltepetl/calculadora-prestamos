@@ -37,7 +37,7 @@ h2 { font-size: 1.2rem; margin: 0 0 12px; }
   background: var(--accent-soft); border-radius: 0 var(--radius) var(--radius) 0; font-size: .92rem;
 }
 
-section.tarjeta {
+section.tarjeta, a.tarjeta {
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 16px; margin: 0 0 16px;
 }
@@ -88,6 +88,7 @@ button:disabled { opacity: .55; cursor: default; }
 .cifra dt { font-size: .85rem; color: var(--muted); }
 .cifra dd { margin: 2px 0 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .cifras { grid-template-columns: 1fr 1fr; gap: 8px; } .cifra { padding: 8px; } .cifra dd { font-size: 1.05rem; } }
+@media (max-width: 359px) { .cifras { grid-template-columns: 1fr; } .cifra dd { overflow-wrap: normal; } }
 .cifra.destacada { border-color: var(--accent); background: var(--accent-soft); }
 .avisos { margin: 0 0 12px; padding: 0; list-style: none; }
 .avisos li { padding: 8px 12px; margin-bottom: 6px; border-radius: var(--radius); background: var(--warn-bg); color: var(--warn); }
@@ -116,12 +117,29 @@ figcaption { font-weight: 600; margin-bottom: 4px; }
 .grafica .serie-capital { fill: var(--c-capital); }
 .grafica .serie-acumulado { stroke: var(--c-acumulado); stroke-width: 2; stroke-dasharray: 6 4; }
 .grafica .guia { stroke: var(--ink); stroke-width: 1.5; }
+.grafica .serie-aportado { fill: var(--c-capital); }
+.grafica .serie-ganado { fill: var(--c-interes); }
+.grafica .serie-ganado-trama { opacity: .35; }
+.grafica .serie-total { stroke: var(--c-saldo); stroke-width: 2.5; }
+.grafica .serie-real { stroke: var(--c-acumulado); stroke-width: 2; stroke-dasharray: 6 4; }
 .leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; padding: 0; list-style: none; font-size: .85rem; }
 .leyenda li::before { content: ""; display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
 .leyenda .l-saldo::before { background: var(--c-saldo); }
 .leyenda .l-interes::before { background: repeating-linear-gradient(45deg, var(--c-interes) 0 4px, color-mix(in srgb, var(--c-interes) 60%, var(--panel)) 4px 6px); }
 .leyenda .l-capital::before { background: var(--c-capital); }
 .leyenda .l-acumulado::before { height: 0; border-top: 2px dashed var(--c-acumulado); border-radius: 0; }
+.leyenda .l-aportado::before { background: var(--c-capital); }
+.leyenda .l-ganado::before { background: repeating-linear-gradient(45deg, var(--c-interes) 0 4px, color-mix(in srgb, var(--c-interes) 60%, var(--panel)) 4px 6px); }
+.leyenda .l-real::before { height: 0; border-top: 2px dashed var(--c-acumulado); border-radius: 0; }
+
+/* Navegación entre calculadoras y portada */
+.navegacion { max-width: 960px; margin: 0 auto; padding: 12px 16px 0; font-size: .9rem; color: var(--muted); }
+.navegacion a[aria-current="page"] { color: var(--ink); font-weight: 700; text-decoration: none; }
+.opciones { display: grid; gap: 16px; grid-template-columns: 1fr; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 720px) { .opciones { grid-template-columns: 1fr 1fr; } }
+.opciones a.tarjeta { display: block; height: 100%; margin: 0; color: inherit; text-decoration: none; }
+.opciones a.tarjeta:hover, .opciones a.tarjeta:focus-visible { border-color: var(--c-saldo); }
+.opciones h2 { color: var(--c-saldo); }
 .detalle { min-height: 3em; margin: 6px 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .resumen-grafica { font-size: .85rem; color: var(--muted); margin: 4px 0 0; }
 
@@ -141,7 +159,7 @@ footer p { margin: 6px 0; }
 @media print {
   :root { color-scheme: light; }
   body { background: #fff; color: #000; }
-  form, .acciones, details.ajustes, .no-imprimir { display: none !important; }
+  form, .acciones, details.ajustes, .no-imprimir, .navegacion { display: none !important; }
   section.tarjeta { border: 0; padding: 0; }
   .tabla-contenedor { max-height: none; overflow: visible; border: 0; }
   thead { display: table-header-group; }

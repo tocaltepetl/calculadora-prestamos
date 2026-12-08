@@ -5,16 +5,17 @@
     <path d="M10 84 q10 -8 20 0 t20 0 t20 0 t20 0" fill="none" stroke="#3f86a8" stroke-width="9" stroke-linecap="round"/>
   </g>
   <text x="200" y="140" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" fill="#5a5f58">tocaltepetl · proyecto cívico, no oficial</text>
-  <text x="80" y="260" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="72" fill="#1d2420">Calcula el costo</text>
-  <text x="80" y="345" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="72" fill="#1d2420">de tu crédito</text>
-  <text x="80" y="420" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#1d2420">Pago, intereses, tabla, gráficas y PDF.</text>
-  <text x="80" y="465" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#1d2420">Cualquier tasa y plazo. Sin cuenta.</text>
-  <text x="80" y="560" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" fill="#1f6787" font-weight="bold">calculadora-prestamo.tocaltepetl.org</text>
-  <g transform="translate(760,180)">
-    <rect width="360" height="300" rx="18" fill="#fffdf8" stroke="#d4ccbb" stroke-width="2"/>
-    <path d="M30 60 C140 64 230 110 330 260 L330 270 L30 270 Z" fill="#1f6787" fill-opacity="0.18"/>
-    <path d="M30 60 C140 64 230 110 330 260" fill="none" stroke="#1f6787" stroke-width="7" stroke-linecap="round"/>
-    <line x1="30" y1="270" x2="330" y2="270" stroke="#5a5f58" stroke-width="3"/>
-    <text x="30" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#5a5f58">Saldo por pagar</text>
+  <text x="80" y="265" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="76" fill="#1d2420">Calculadoras</text>
+  <text x="80" y="340" font-family="DejaVu Sans, Arial, sans-serif" font-size="38" fill="#1d2420">Costo de un crédito</text>
+  <text x="80" y="392" font-family="DejaVu Sans, Arial, sans-serif" font-size="38" fill="#1d2420">e interés compuesto</text>
+  <text x="80" y="460" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" fill="#5a5f58">Gráficas, tabla y PDF. Sin cuenta, sin enviar tus datos.</text>
+  <text x="80" y="560" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#1f6787" font-weight="bold">calculadoras.tocaltepetl.org</text>
+  <g transform="translate(800,170)">
+    <rect width="320" height="300" rx="18" fill="#fffdf8" stroke="#d4ccbb" stroke-width="2"/>
+    <path d="M30 250 L30 236 C120 220 220 190 290 120 L290 250 Z" fill="#8fb8cb"/>
+    <path d="M30 236 C120 220 220 190 290 120 L290 60 C220 140 120 200 30 236 Z" fill="#b5532a" fill-opacity="0.85"/>
+    <path d="M30 236 C120 200 220 140 290 60" fill="none" stroke="#1f6787" stroke-width="6" stroke-linecap="round"/>
+    <line x1="30" y1="250" x2="290" y2="250" stroke="#5a5f58" stroke-width="3"/>
+    <text x="30" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#5a5f58">Lo que pones y lo que ganas</text>
   </g>
 </svg>

@@ -1,11 +1,11 @@
 {
-  "name": "calculadora-prestamos",
+  "name": "calculadoras",
   "private": true,
   "description": "Calcula el costo de un crédito: pago, tabla de amortización, gráficas y PDF, todo en el navegador.",
   "license": "MIT",
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "check": "for f in public/js/*.js; do node --check \"$f\" || exit 1; done"
+    "check": "for f in public/js/*.js .github/scripts/*.sh; do case $f in *.js) node --check \"$f\";; *.sh) bash -n \"$f\";; esac || exit 1; done"
   }
 }

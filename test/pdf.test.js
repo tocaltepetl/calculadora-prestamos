@@ -87,3 +87,17 @@ test('qpdf --check (si está instalado)', (t) => {
   fs.writeFileSync(archivo, pdfDe({ periodicidad: 'semanal', plazo: '10', unidadPlazo: 'anios', iva: { activo: true, tasa: '16' } }));
   execFileSync('qpdf', ['--check', archivo]);
 });
+
+// Huellas del PDF de crédito antes del refactor de pdf.js (feature 002, T001). Si cambian, el
+// refactor alteró la salida. Solo cambian a propósito: el 2026-12-07 cambiaron una vez porque el
+// PDF imprime el dominio y pasó a calculadoras.tocaltepetl.org (T035); nada más cambió.
+test('regresión: el PDF de crédito no cambia con el refactor', () => {
+  const crypto = require('node:crypto');
+  const huella = (b) => crypto.createHash('sha256').update(b).digest('hex');
+  const casos = [
+    [{}, '16386436fe285c7580fe812b38048e15c309699276b9b5b814f36e995471821a'],
+    [{ iva: { activo: true, tasa: '16' }, comision: { tipo: 'porcentaje', valor: '2' } }, '576e6a339f3f8b2130f00d2dff4acc443e6a7e00d2745222f22f7a3a8dcb42e4'],
+    [{ periodicidad: 'semanal', plazo: '10', unidadPlazo: 'anios' }, '0ccdcb6907f87a96be40407be31b67b659c8d8360492a8fb83cb2f3a205e5da4'],
+  ];
+  for (const [cambios, esperada] of casos) assert.equal(huella(pdfDe(cambios)), esperada);
+});

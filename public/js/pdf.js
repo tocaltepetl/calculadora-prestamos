@@ -12,12 +12,16 @@
 })(typeof self !== 'undefined' ? self : this, function (raiz) {
   'use strict';
 
-  var Core = typeof module === 'object' && module.exports ? require('./core.js') : raiz.CreditoCore;
+  var enNode = typeof module === 'object' && module.exports;
+  var Comun = enNode ? require('./comun.js') : raiz.CalculoComun;
+  // core.js (crédito) se carga solo cuando se necesita: la página de interés compuesto no lo usa.
+  function Core() { return enNode ? require('./core.js') : raiz.CreditoCore; }
+  function Compuesto() { return enNode ? require('./compuesto.js') : raiz.CalculoCompuesto; }
 
   var ANCHO = 612;
   var ALTO = 792;
   var MARGEN = 40;
-  var SITIO = 'calculadora-prestamo.tocaltepetl.org';
+  var SITIO = 'calculadoras.tocaltepetl.org';
 
   // Anchos de Helvetica (1/1000 del tamaño) para ASCII 32–126.
   var ANCHOS_ASCII = [
@@ -138,7 +142,7 @@
   }
   function nombreUnidad(sim) {
     var u = { pagos: ['pago', 'pagos'], meses: ['mes', 'meses'], anios: ['año', 'años'] }[sim.unidadPlazo];
-    return Core.formatoNumero(sim.plazo) + ' ' + (sim.plazo === 1 ? u[0] : u[1]);
+    return Comun.formatoNumero(sim.plazo) + ' ' + (sim.plazo === 1 ? u[0] : u[1]);
   }
 
   function dibujarGrafica(pag, g, caja, opciones) {
@@ -174,6 +178,15 @@
       pag.trazo(int, { relleno: 0.35 });
     }
     if (s.acumulado) pag.trazo(pts(s.acumulado), { grosor: 1.2, guiones: '3 2' });
+    if (s.total && s.aportado) {
+      var ganado = pts(s.total).concat(pts(s.aportado).reverse());
+      pag.trazo(ganado, { relleno: 0.82 });
+      var ap = pts(s.aportado);
+      ap.push([X(s.aportado[s.aportado.length - 1].x), y0], [X(s.aportado[0].x), y0]);
+      pag.trazo(ap, { relleno: 0.45 });
+      pag.trazo(pts(s.total), { grosor: 1.2 });
+    }
+    if (s.real) pag.trazo(pts(s.real), { grosor: 1.2, guiones: '3 2' });
     pag.linea(x0, y0, x1, y0, 0.6, 0);
     // Leyenda.
     var lx = caja.x + 52;
@@ -186,97 +199,147 @@
     });
   }
 
+  // ---------- Documento: páginas, texto, gráficas y tablas (compartido) ----------
+
   /**
-   * Genera el PDF. geometrias = {saldo, pagos} (graficas.js); opciones = {fechaElaboracion, version}.
-   * Devuelve Uint8Array.
+   * Constructor de documento reutilizable por las calculadoras. Lleva la posición vertical y
+   * pasa de página cuando no cabe lo siguiente.
+   */
+  function crearDocumento() {
+    var d = { paginas: [], pag: null, y: 0, ancho: ANCHO - 2 * MARGEN };
+    d.nuevaPagina = function () {
+      d.pag = new Pagina();
+      d.paginas.push(d.pag);
+      d.y = ALTO - MARGEN;
+    };
+    d.espacio = function (h) {
+      if (d.y - h < MARGEN + 20) d.nuevaPagina();
+    };
+    d.parrafo = function (texto, tam, opc) {
+      envolver(texto, tam, d.ancho, opc && opc.negrita).forEach(function (l) {
+        d.espacio(tam + 3);
+        d.y -= tam + 3;
+        d.pag.texto(MARGEN, d.y, l, tam, opc);
+      });
+    };
+    d.titulo = function (texto) {
+      d.espacio(30);
+      d.y -= 18;
+      d.pag.texto(MARGEN, d.y, texto, 12, { negrita: true });
+      d.y -= 4;
+      d.pag.linea(MARGEN, d.y, ANCHO - MARGEN, d.y, 0.5, 0.6);
+    };
+    d.pares = function (lista) {
+      lista.forEach(function (par) {
+        d.espacio(13);
+        d.y -= 13;
+        d.pag.texto(MARGEN, d.y, par[0], 9, { gris: 0.25 });
+        d.pag.texto(MARGEN + 200, d.y, par[1], 9, { negrita: !!par[2] });
+      });
+    };
+    d.encabezado = function (titulo, subtitulo) {
+      d.nuevaPagina();
+      d.y -= 16;
+      d.pag.texto(MARGEN, d.y, titulo, 18, { negrita: true });
+      d.y -= 14;
+      d.pag.texto(MARGEN, d.y, subtitulo, 8.5, { gris: 0.35 });
+    };
+    /** Gráfica de alto «alto»; «baja» es cuánto se mueve y antes de dibujarla. */
+    d.grafica = function (geometria, alto, baja, opciones) {
+      d.espacio(alto + 34);
+      d.y -= alto + baja;
+      dibujarGrafica(d.pag, geometria, { x: MARGEN, y: d.y, w: d.ancho, h: alto }, opciones);
+    };
+    /**
+     * Tabla paginada con encabezado repetido. columnas: [[nombre, x, izquierda?]]; filas: listas
+     * de textos. Las columnas sin «izquierda» se alinean a la derecha en x.
+     */
+    d.tabla = function (titulo, columnas, filas) {
+      function cabeza() {
+        d.y -= 14;
+        columnas.forEach(function (c) {
+          d.pag.texto(MARGEN + c[1], d.y, c[0], 8.5, { negrita: true, alinear: c[2] ? undefined : 'derecha' });
+        });
+        d.y -= 4;
+        d.pag.linea(MARGEN, d.y, ANCHO - MARGEN, d.y, 0.5, 0.4);
+      }
+      d.y -= 12;
+      d.titulo(titulo);
+      cabeza();
+      filas.forEach(function (fila) {
+        if (d.y - 11 < MARGEN + 20) {
+          d.nuevaPagina();
+          cabeza();
+        }
+        d.y -= 11;
+        fila.forEach(function (v, i) {
+          d.pag.texto(MARGEN + columnas[i][1], d.y, v, 8, { alinear: columnas[i][2] ? undefined : 'derecha' });
+        });
+      });
+    };
+    /** Pie con «Página X de Y» y el sitio; luego los bytes del PDF. */
+    d.terminar = function (tituloDocumento) {
+      d.paginas.forEach(function (p, i) {
+        p.texto(ANCHO / 2, MARGEN - 14, 'Página ' + (i + 1) + ' de ' + d.paginas.length, 8, { alinear: 'centro', gris: 0.4 });
+        p.texto(ANCHO - MARGEN, MARGEN - 14, SITIO, 7.5, { alinear: 'derecha', gris: 0.5 });
+      });
+      return serializar(d.paginas, tituloDocumento);
+    };
+    return d;
+  }
+
+  var AVISO_NO_OFICIAL = 'No es oficial ni asesoría financiera; no está afiliado a ningún banco ni dependencia. ';
+
+  // ---------- Crédito ----------
+
+  /**
+   * Genera el PDF del crédito. geometrias = {saldo, pagos} (graficas.js); opciones =
+   * {fechaElaboracion, version}. Devuelve Uint8Array.
    */
   function generarPdf(sim, res, geometrias, opciones) {
     var o = opciones || {};
-    var paginas = [];
-    var pag = null;
-    var y = 0;
-    var ancho = ANCHO - 2 * MARGEN;
-    function nuevaPagina() {
-      pag = new Pagina();
-      paginas.push(pag);
-      y = ALTO - MARGEN;
-    }
-    function espacio(h) {
-      if (y - h < MARGEN + 20) nuevaPagina();
-    }
-    function parrafo(texto, tam, opc) {
-      envolver(texto, tam, ancho, opc && opc.negrita).forEach(function (l) {
-        espacio(tam + 3);
-        y -= tam + 3;
-        pag.texto(MARGEN, y, l, tam, opc);
-      });
-    }
-    function titulo(texto) {
-      espacio(30);
-      y -= 18;
-      pag.texto(MARGEN, y, texto, 12, { negrita: true });
-      y -= 4;
-      pag.linea(MARGEN, y, ANCHO - MARGEN, y, 0.5, 0.6);
-    }
-    function pares(lista) {
-      lista.forEach(function (par) {
-        espacio(13);
-        y -= 13;
-        pag.texto(MARGEN, y, par[0], 9, { gris: 0.25 });
-        pag.texto(MARGEN + 200, y, par[1], 9, { negrita: !!par[2] });
-      });
-    }
+    var d = crearDocumento();
+    d.encabezado('Costo de tu crédito', 'Elaborado el ' + Comun.formatoFecha(o.fechaElaboracion || sim.fechaDisposicion) +
+      ' · Versión ' + (o.version || 'dev') + ' · ' + SITIO);
 
-    nuevaPagina();
-    y -= 16;
-    pag.texto(MARGEN, y, 'Costo de tu crédito', 18, { negrita: true });
-    y -= 14;
-    pag.texto(MARGEN, y, 'Elaborado el ' + Core.formatoFecha(o.fechaElaboracion || sim.fechaDisposicion) + ' · Versión ' +
-      (o.version || 'dev') + ' · ' + SITIO, 8.5, { gris: 0.35 });
-
-    titulo('Datos capturados');
-    var comisionTexto = sim.comision.tipo === 'porcentaje' ? Core.formatoNumero(sim.comision.valor) + ' % del monto'
-      : sim.comision.tipo === 'monto' ? Core.formatoPesos(sim.comision.valor) : 'Sin comisión';
-    pares([
-      ['Monto del crédito', Core.formatoPesos(sim.monto)],
-      ['Tasa de interés anual', Core.formatoNumero(sim.tasaAnual) + ' %'],
+    d.titulo('Datos capturados');
+    var comisionTexto = sim.comision.tipo === 'porcentaje' ? Comun.formatoNumero(sim.comision.valor) + ' % del monto'
+      : sim.comision.tipo === 'monto' ? Comun.formatoPesos(sim.comision.valor) : 'Sin comisión';
+    d.pares([
+      ['Monto del crédito', Comun.formatoPesos(sim.monto)],
+      ['Tasa de interés anual', Comun.formatoNumero(sim.tasaAnual) + ' %'],
       ['Forma de pago', nombrePeriodicidad(sim.periodicidad)],
-      ['Plazo', nombreUnidad(sim) + ' (' + Core.formatoNumero(res.numeroPagos) + ' pagos)'],
-      ['Fecha de disposición', Core.formatoFecha(sim.fechaDisposicion)],
-      ['IVA sobre intereses', sim.iva.activo ? 'Sí, ' + Core.formatoNumero(sim.iva.tasa) + ' %' : 'No'],
+      ['Plazo', nombreUnidad(sim) + ' (' + Comun.formatoNumero(res.numeroPagos) + ' pagos)'],
+      ['Fecha de disposición', Comun.formatoFecha(sim.fechaDisposicion)],
+      ['IVA sobre intereses', sim.iva.activo ? 'Sí, ' + Comun.formatoNumero(sim.iva.tasa) + ' %' : 'No'],
       ['Comisión por apertura', comisionTexto],
     ]);
 
-    titulo('Resumen');
-    y -= 2;
-    parrafo(Core.frase(res, sim), 9.5);
-    y -= 4;
+    d.titulo('Resumen');
+    d.y -= 2;
+    d.parrafo(Core().frase(res, sim), 9.5);
+    d.y -= 4;
     var cifras = [
-      ['Pago por periodo', Core.formatoPesos(res.pago), true],
+      ['Pago por periodo', Comun.formatoPesos(res.pago), true],
     ];
-    if (res.ultimoPago !== res.pago) cifras.push(['Último pago', Core.formatoPesos(res.ultimoPago)]);
-    cifras.push(['Total pagado', Core.formatoPesos(res.totalPagado)]);
-    cifras.push(['Intereses (costo financiero)', Core.formatoPesos(res.intereses)]);
-    if (sim.iva.activo) cifras.push(['IVA de intereses', Core.formatoPesos(res.ivaIntereses)]);
+    if (res.ultimoPago !== res.pago) cifras.push(['Último pago', Comun.formatoPesos(res.ultimoPago)]);
+    cifras.push(['Total pagado', Comun.formatoPesos(res.totalPagado)]);
+    cifras.push(['Intereses (costo financiero)', Comun.formatoPesos(res.intereses)]);
+    if (sim.iva.activo) cifras.push(['IVA de intereses', Comun.formatoPesos(res.ivaIntereses)]);
     if (res.comision) {
-      cifras.push(['Comisión por apertura', Core.formatoPesos(res.comision)]);
-      if (sim.iva.activo) cifras.push(['IVA de la comisión', Core.formatoPesos(res.ivaComision)]);
+      cifras.push(['Comisión por apertura', Comun.formatoPesos(res.comision)]);
+      if (sim.iva.activo) cifras.push(['IVA de la comisión', Comun.formatoPesos(res.ivaComision)]);
     }
-    if (sim.iva.activo || res.comision) cifras.push(['Costo total del crédito', Core.formatoPesos(res.costoTotal), true]);
-    cifras.push(['Fecha del último pago', Core.formatoFecha(res.fechaUltimoPago)]);
-    pares(cifras);
-    res.avisos.forEach(function (a) { y -= 2; parrafo('Aviso: ' + a, 8.5, { gris: 0.2 }); });
+    if (sim.iva.activo || res.comision) cifras.push(['Costo total del crédito', Comun.formatoPesos(res.costoTotal), true]);
+    cifras.push(['Fecha del último pago', Comun.formatoFecha(res.fechaUltimoPago)]);
+    d.pares(cifras);
+    res.avisos.forEach(function (a) { d.y -= 2; d.parrafo('Aviso: ' + a, 8.5, { gris: 0.2 }); });
 
-    // Gráficas.
     var altoG = 150;
-    espacio(altoG + 34);
-    y -= altoG + 18;
-    dibujarGrafica(pag, geometrias.saldo, { x: MARGEN, y: y, w: ancho, h: altoG }, {
+    d.grafica(geometrias.saldo, altoG, 18, {
       titulo: 'Saldo restante', leyenda: [{ gris: 0.85, texto: 'Saldo por pagar' }],
     });
-    espacio(altoG + 34);
-    y -= altoG + 34;
-    dibujarGrafica(pag, geometrias.pagos, { x: MARGEN, y: y, w: ancho, h: altoG }, {
+    d.grafica(geometrias.pagos, altoG, 34, {
       titulo: 'De cada pago: interés y capital',
       leyenda: [
         { gris: 0.35, texto: sim.iva.activo ? 'Interés + IVA' : 'Interés' },
@@ -285,53 +348,99 @@
       ],
     });
 
-    // Tabla de amortización.
     var conIva = sim.iva.activo;
     var cols = conIva
-      ? [['No.', 30], ['Fecha', 48], ['Pago', 175], ['Interés', 252], ['IVA', 322], ['Capital', 412], ['Saldo', 532]]
-      : [['No.', 30], ['Fecha', 100], ['Pago', 200], ['Interés', 300], ['Capital', 410], ['Saldo', 532]];
-    function encabezadoTabla() {
-      y -= 14;
-      cols.forEach(function (c, i) {
-        pag.texto(MARGEN + c[1], y, c[0], 8.5, { negrita: true, alinear: i === 1 ? undefined : 'derecha' });
-      });
-      y -= 4;
-      pag.linea(MARGEN, y, ANCHO - MARGEN, y, 0.5, 0.4);
+      ? [['No.', 30], ['Fecha', 48, true], ['Pago', 175], ['Interés', 252], ['IVA', 322], ['Capital', 412], ['Saldo', 532]]
+      : [['No.', 30], ['Fecha', 100, true], ['Pago', 200], ['Interés', 300], ['Capital', 410], ['Saldo', 532]];
+    d.tabla('Tabla de amortización', cols, res.periodos.map(function (p) {
+      var valores = [String(p.numero), Comun.formatoFecha(p.fecha), Comun.formatoPesos(p.pago), Comun.formatoPesos(p.interes)];
+      if (conIva) valores.push(Comun.formatoPesos(p.iva));
+      valores.push(Comun.formatoPesos(p.capital), Comun.formatoPesos(p.saldo));
+      return valores;
+    }));
+
+    d.titulo('Supuestos');
+    res.supuestos.forEach(function (s) { d.parrafo('• ' + s, 8.5); });
+    d.y -= 6;
+    d.parrafo(AVISO_NO_OFICIAL + 'Valen las condiciones de tu contrato. Método de cálculo: ' + SITIO + ' (Cómo se calcula).', 8.5, { negrita: true });
+
+    return d.terminar('Costo de tu crédito');
+  }
+
+  // ---------- Interés compuesto ----------
+
+  var NOMBRE_APORTACION = { semanal: 'Semanal', quincenal: 'Quincenal', mensual: 'Mensual', trimestral: 'Trimestral', semestral: 'Semestral', anual: 'Anual' };
+  var NOMBRE_CAPITALIZACION = { diaria: 'Diaria (365 días)', mensual: 'Mensual', trimestral: 'Trimestral', semestral: 'Semestral', anual: 'Anual' };
+
+  /**
+   * Genera el PDF de interés compuesto. geometria = geometriaCrecimiento() (graficas.js);
+   * opciones = {fechaElaboracion, version, detalle: 'anio' | 'periodo'}. Devuelve Uint8Array.
+   */
+  function generarPdfCompuesto(e, res, geometria, opciones) {
+    var o = opciones || {};
+    var F = Comun.formatoPesos;
+    var N = Comun.formatoNumero;
+    var d = crearDocumento();
+    d.encabezado('Tu ahorro con interés compuesto', 'Elaborado el ' + Comun.formatoFecha(o.fechaElaboracion || '2026-01-01') +
+      ' · Versión ' + (o.version || 'dev') + ' · ' + SITIO);
+
+    d.titulo('Datos capturados');
+    var datos = [
+      ['Capital inicial', F(e.capitalInicial)],
+      ['Aportación periódica', e.aportacion ? F(e.aportacion) + ' · ' + NOMBRE_APORTACION[e.frecuenciaAportacion] +
+        ' · al ' + (e.momentoAportacion === 'inicio' ? 'inicio' : 'final') + ' de cada periodo' : 'Sin aportaciones'],
+      ['Tasa de rendimiento anual', N(e.tasaAnual) + ' % nominal'],
+      ['Capitalización', NOMBRE_CAPITALIZACION[e.capitalizacion]],
+      ['Plazo', N(e.plazo) + (e.unidadPlazo === 'meses' ? ' meses' : ' años')],
+    ];
+    if (e.inflacion !== null) datos.push(['Inflación anual estimada', N(e.inflacion) + ' %']);
+    if (e.impuesto !== null) datos.push(['Impuesto sobre intereses', N(e.impuesto) + ' %']);
+    d.pares(datos);
+
+    d.titulo('Resumen');
+    d.y -= 2;
+    d.parrafo(Compuesto().fraseCompuesto(res, e), 9.5);
+    d.y -= 4;
+    var cifras = [
+      ['Saldo final', F(res.saldoFinal), true],
+      ['Lo que pusiste', F(res.totalAportado)],
+      ['Lo que ganaste (intereses)', F(res.intereses)],
+      ['Tasa efectiva anual', N(res.tasaEfectivaAnual) + ' %'],
+    ];
+    if (res.saldoReal !== null) cifras.push(['Saldo en pesos de hoy', F(res.saldoReal), true]);
+    if (res.saldoNeto !== null) {
+      cifras.push(['Intereses después de impuestos', F(res.interesesNetos)]);
+      cifras.push(['Saldo después de impuestos', F(res.saldoNeto), true]);
     }
-    y -= 12;
-    titulo('Tabla de amortización');
-    encabezadoTabla();
-    res.periodos.forEach(function (p) {
-      if (y - 11 < MARGEN + 20) {
-        nuevaPagina();
-        encabezadoTabla();
-      }
-      y -= 11;
-      var valores = [String(p.numero), Core.formatoFecha(p.fecha), Core.formatoPesos(p.pago), Core.formatoPesos(p.interes)];
-      if (conIva) valores.push(Core.formatoPesos(p.iva));
-      valores.push(Core.formatoPesos(p.capital), Core.formatoPesos(p.saldo));
-      valores.forEach(function (v, i) {
-        pag.texto(MARGEN + cols[i][1], y, v, 8, { alinear: i === 1 ? undefined : 'derecha' });
-      });
-    });
+    d.pares(cifras);
+    res.avisos.forEach(function (a) { d.y -= 2; d.parrafo('Aviso: ' + a, 8.5, { gris: 0.2 }); });
 
-    titulo('Supuestos');
-    res.supuestos.forEach(function (s) { parrafo('• ' + s, 8.5); });
-    y -= 6;
-    parrafo('No es oficial ni asesoría financiera; no está afiliado a ningún banco ni dependencia. ' +
-      'Valen las condiciones de tu contrato. Método de cálculo: ' + SITIO + ' (Cómo se calcula).', 8.5, { negrita: true });
+    var leyenda = [{ gris: 0.45, texto: 'Lo que pusiste' }, { gris: 0.82, texto: 'Lo que ganaste' }];
+    if (res.saldoReal !== null) leyenda.push({ guiones: '3 2', texto: 'Saldo en pesos de hoy' });
+    d.grafica(geometria, 170, 18, { titulo: 'Cómo crece tu dinero', leyenda: leyenda });
 
-    // Pie con número de página.
-    paginas.forEach(function (p, i) {
-      p.texto(ANCHO / 2, MARGEN - 14, 'Página ' + (i + 1) + ' de ' + paginas.length, 8, { alinear: 'centro', gris: 0.4 });
-      p.texto(ANCHO - MARGEN, MARGEN - 14, SITIO, 7.5, { alinear: 'derecha', gris: 0.5 });
-    });
+    var porPeriodo = o.detalle === 'periodo';
+    var filas = porPeriodo ? res.periodos : res.porAnio;
+    d.tabla(porPeriodo ? 'Tabla por periodo' : 'Tabla por año', [
+      [porPeriodo ? 'Periodo' : 'Año', 40], ['Aportación', 150], ['Intereses', 250], ['Intereses acumulados', 380], ['Saldo', 532],
+    ], filas.map(function (p) {
+      return [p.numero === 0 ? 'Inicio' : String(p.numero), F(p.aportacion), F(p.interes), F(p.interesAcumulado), F(p.saldo)];
+    }));
 
-    return serializar(paginas);
+    d.titulo('Supuestos');
+    [
+      'La tasa es anual nominal; cada aportación gana intereses con la tasa equivalente de su periodo desde que se hace.',
+      'El cálculo no redondea en pasos intermedios; los intereses de cada renglón son la diferencia de acumulados ya redondeados, por eso la tabla cuadra al centavo.',
+      'El impuesto, si lo activaste, se aplica al final sobre los intereses: es una aproximación, no un cálculo fiscal.',
+    ].forEach(function (t) { d.parrafo('• ' + t, 8.5); });
+    d.y -= 6;
+    d.parrafo(AVISO_NO_OFICIAL + 'Los rendimientos reales dependen de cada producto. Método de cálculo: ' + SITIO + ' (Cómo se calcula).', 8.5, { negrita: true });
+
+    return d.terminar('Tu ahorro con interés compuesto');
   }
 
   /** Objetos PDF → bytes. Objetos: 1 catálogo, 2 páginas, 3–4 fuentes, 5 info, luego página+contenido. */
-  function serializar(paginas) {
+  function serializar(paginas, tituloDocumento) {
     var objetos = [];
     var idsPaginas = paginas.map(function (_, i) { return 6 + i * 2; });
     objetos[1] = '<< /Type /Catalog /Pages 2 0 R >>';
@@ -339,7 +448,7 @@
       '] /Count ' + paginas.length + ' >>';
     objetos[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
     objetos[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
-    objetos[5] = '<< /Title (' + escaparPdf(aWinAnsi('Costo de tu crédito')) + ') /Producer (' + SITIO + ') >>';
+    objetos[5] = '<< /Title (' + escaparPdf(aWinAnsi(tituloDocumento)) + ') /Producer (' + SITIO + ') >>';
     paginas.forEach(function (p, i) {
       var idPag = idsPaginas[i];
       var contenido = p.ops.join('\n');
@@ -367,7 +476,9 @@
   }
 
   return {
+    crearDocumento: crearDocumento,
     generarPdf: generarPdf,
+    generarPdfCompuesto: generarPdfCompuesto,
     aWinAnsi: aWinAnsi,
     medir: medir,
   };

@@ -1,6 +1,6 @@
 # Decisiones
 
-Registro de decisiones de calculadora-prestamos: qué se decidió, por qué y qué se descartó. Lo
+Registro de decisiones de calculadoras (antes calculadora-prestamos): qué se decidió, por qué y qué se descartó. Lo
 más nuevo va al final. El detalle técnico está en
 [`specs/001-calculadora-credito/research.md`](../specs/001-calculadora-credito/research.md).
 
@@ -121,3 +121,26 @@ un aviso de la exención hipotecaria. No es asesoría fiscal.
   son la tabla), PDF de 24 pagos 2.6 ms y de 520 pagos 7.3 ms. Falta medir en celular.
 - **Casos de referencia.** Solo 2 casos externos coinciden por ahora (ver
   [`metodo.md`](metodo.md#casos-de-referencia)); faltan 3 para cumplir el principio I.
+
+## Interés compuesto (2026-12-07)
+
+Segunda calculadora en el mismo sitio (feature `specs/002-interes-compuesto/`).
+
+- **Lo que ya existe** (búsqueda del 2026-12-07): el
+  [Simulador de Ahorro e Inversión de CONDUSEF](https://simulador.condusef.gob.mx/condusefahorro/)
+  compara productos del catálogo de las instituciones, y la
+  [calculadora de la GAT de Banxico](https://www.banxico.org.mx/waGAT/) calcula la Ganancia Anual
+  Total de un producto. Esta calculadora acepta cualquier tasa, separa lo aportado de lo ganado,
+  da la tabla completa, inflación e impuesto opcionales, PDF y enlace, y no envía datos. Enlaza a
+  ambas desde «Cómo se calcula». No se buscó en la PNT: la función no usa datos del gobierno
+  (tasa, inflación e impuesto los escribe la persona).
+- **Mismo repo y sitio «calculadoras».** Se comparten formatos, gráficas, PDF, enlace, estilos y
+  avisos (como openboard con sus juegos). El repo pasa a `tocaltepetl/calculadoras` y el dominio
+  principal a `calculadoras.tocaltepetl.org`. Descartado: repo aparte (duplicaría el código) y
+  mantener el nombre `calculadora-prestamo` (ya no describe el sitio).
+- **El dominio anterior no redirige.** `localStorage` es por dominio: lo guardado en
+  `calculadora-prestamo.tocaltepetl.org` solo se abre ahí, así que ese dominio sigue sirviendo
+  las mismas páginas. No se migra entre dominios porque obligaría a pasar los datos por la URL.
+  Los enlaces viejos (`/#v=1…`) los lleva la portada a `credito/`.
+- **Worker con el mismo nombre interno** (`calculadora-prestamos`): renombrarlo crea otro Worker
+  y obliga a mover a mano el dominio ya publicado. No se ve en ningún lado.
