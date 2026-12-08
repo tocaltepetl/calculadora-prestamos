@@ -1,0 +1,23 @@
+node_modules/
+dist/
+build/
+*.log
+.env*
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Capturas y perfiles temporales de las pruebas con Chromium
+*.png
+!public/*.png
+!assets/brand/*.png
+.prof-*/
+*.pdf
+
+# Estado local de wrangler dev
+.wrangler/
+.shots/
+.claude/

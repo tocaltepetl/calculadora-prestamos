@@ -1,0 +1,22 @@
+// Configuración de Cloudflare Workers: solo archivos estáticos de public/, sin código de
+// servidor. Lo usan los workflows de GitHub Actions (release.yml, desplegar.yml,
+// vista-previa.yml); no hace falta correrlo a mano. El dominio se confirma en el primer
+// despliegue (ver docs/decisiones.md).
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "calculadora-prestamos",
+	"compatibility_date": "2026-11-17",
+	"assets": {
+		"directory": "./public",
+		"html_handling": "auto-trailing-slash",
+		"not_found_handling": "404-page"
+	},
+	"routes": [
+		{
+			"pattern": "calculadora-prestamo.tocaltepetl.org",
+			"custom_domain": true
+		}
+	],
+	"workers_dev": false, // producción solo en el dominio propio
+	"preview_urls": true // URLs de vista previa por versión (para los PR)
+}
