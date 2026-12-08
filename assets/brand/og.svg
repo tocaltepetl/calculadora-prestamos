@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f6f2e9"/>
+  <g transform="translate(80,70) scale(1.1)">
+    <path fill="#1d2420" d="M18 70 C18 38 30 6 50 6 C70 6 82 38 82 70 Z"/>
+    <path d="M10 84 q10 -8 20 0 t20 0 t20 0 t20 0" fill="none" stroke="#3f86a8" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <text x="200" y="140" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" fill="#5a5f58">tocaltepetl · proyecto cívico, no oficial</text>
+  <text x="80" y="260" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="72" fill="#1d2420">Calcula el costo</text>
+  <text x="80" y="345" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="72" fill="#1d2420">de tu crédito</text>
+  <text x="80" y="420" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#1d2420">Pago, intereses, tabla, gráficas y PDF.</text>
+  <text x="80" y="465" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#1d2420">Cualquier tasa y plazo. Sin cuenta.</text>
+  <text x="80" y="560" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" fill="#1f6787" font-weight="bold">calculadora-prestamo.tocaltepetl.org</text>
+  <g transform="translate(760,180)">
+    <rect width="360" height="300" rx="18" fill="#fffdf8" stroke="#d4ccbb" stroke-width="2"/>
+    <path d="M30 60 C140 64 230 110 330 260 L330 270 L30 270 Z" fill="#1f6787" fill-opacity="0.18"/>
+    <path d="M30 60 C140 64 230 110 330 260" fill="none" stroke="#1f6787" stroke-width="7" stroke-linecap="round"/>
+    <line x1="30" y1="270" x2="330" y2="270" stroke="#5a5f58" stroke-width="3"/>
+    <text x="30" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#5a5f58">Saldo por pagar</text>
+  </g>
+</svg>
