@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de interés compuesto · tocaltepetl</title>
+<meta name="description" content="Calcula cuánto crece tu ahorro con interés compuesto: capital inicial, aportaciones, capitalización, inflación e impuestos. Gráfica, tabla y PDF. Gratis, sin cuenta y sin enviar tus datos.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de interés compuesto">
+<meta property="og:description" content="Cuánto crece tu ahorro: lo que pones y lo que ganas, con gráfica, tabla y PDF. Sin cuenta y sin enviar tus datos.">
+<meta property="og:image" content="https://calculadoras.tocaltepetl.org/og.png">
+<meta property="og:url" content="https://calculadoras.tocaltepetl.org/interes-compuesto/">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../estilos.css">
+</head>
+<body>
+<nav class="navegacion" aria-label="Calculadoras">
+  <a href="../index.html">Inicio</a> · <a href="../credito/index.html">Crédito</a> · <a href="index.html" aria-current="page">Interés compuesto</a>
+</nav>
+<header>
+  <h1>Calcula cuánto crece tu ahorro</h1>
+  <p class="lema">Lo que pones, lo que ganas en intereses y cuánto tendrás al final. Con cualquier tasa, aportación y plazo.</p>
+  <p class="aviso-oficial"><strong>No es oficial ni asesoría financiera.</strong> No está afiliada a ningún banco, institución ni dependencia de gobierno. Es una estimación: el rendimiento real depende de cada producto.</p>
+</header>
+
+<main>
+  <section class="tarjeta" aria-labelledby="t-datos">
+    <h2 id="t-datos">Tu ahorro</h2>
+    <form id="formulario" novalidate>
+      <div class="campos">
+        <div class="campo">
+          <label for="capitalInicial">Capital inicial</label>
+          <div class="entrada"><span aria-hidden="true">$</span><input id="capitalInicial" name="capitalInicial" inputmode="decimal" autocomplete="off" aria-describedby="a-capital e-capitalInicial"></div>
+          <p class="ayuda" id="a-capital">Lo que depositas hoy. Puede ser $0 si solo vas a hacer aportaciones.</p>
+          <p class="error" id="e-capitalInicial" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="aportacion">Aportación periódica</label>
+          <div class="entrada"><span aria-hidden="true">$</span><input id="aportacion" name="aportacion" inputmode="decimal" autocomplete="off" aria-describedby="e-aportacion"></div>
+          <p class="error" id="e-aportacion" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="frecuenciaAportacion">Cada cuánto aportas</label>
+          <select id="frecuenciaAportacion" name="frecuenciaAportacion" aria-describedby="e-frecuenciaAportacion">
+            <option value="semanal">Cada semana</option>
+            <option value="quincenal">Cada quincena</option>
+            <option value="mensual">Cada mes</option>
+            <option value="trimestral">Cada trimestre</option>
+            <option value="semestral">Cada semestre</option>
+            <option value="anual">Cada año</option>
+          </select>
+          <p class="error" id="e-frecuenciaAportacion" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="momentoAportacion">Cuándo aportas</label>
+          <select id="momentoAportacion" name="momentoAportacion" aria-describedby="a-momento e-momentoAportacion">
+            <option value="final">Al final de cada periodo</option>
+            <option value="inicio">Al inicio de cada periodo</option>
+          </select>
+          <p class="ayuda" id="a-momento">Al inicio, cada aportación gana un periodo más de intereses.</p>
+          <p class="error" id="e-momentoAportacion" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="tasaAnual">Tasa de rendimiento anual</label>
+          <div class="entrada"><input id="tasaAnual" name="tasaAnual" inputmode="decimal" autocomplete="off" aria-describedby="a-tasa e-tasaAnual"><span aria-hidden="true">%</span></div>
+          <p class="ayuda" id="a-tasa">La tasa anual nominal que te ofrecen. Abajo verás la tasa efectiva, para compararla con la GAT.</p>
+          <p class="error" id="e-tasaAnual" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="capitalizacion">Capitalización de intereses</label>
+          <select id="capitalizacion" name="capitalizacion" aria-describedby="e-capitalizacion">
+            <option value="diaria">Diaria</option>
+            <option value="mensual">Mensual</option>
+            <option value="trimestral">Trimestral</option>
+            <option value="semestral">Semestral</option>
+            <option value="anual">Anual</option>
+          </select>
+          <p class="error" id="e-capitalizacion" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <fieldset aria-describedby="a-plazo e-plazo e-unidadPlazo">
+            <legend>Plazo</legend>
+            <div class="plazo">
+              <label class="solo-lector" for="plazo">Plazo (número)</label>
+              <input id="plazo" name="plazo" inputmode="decimal" autocomplete="off">
+              <label class="solo-lector" for="unidadPlazo">Unidad del plazo</label>
+              <select id="unidadPlazo" name="unidadPlazo">
+                <option value="meses">meses</option>
+                <option value="anios">años</option>
+              </select>
+            </div>
+          </fieldset>
+          <p class="ayuda" id="a-plazo">Hasta 100 años.</p>
+          <p class="error" id="e-plazo" aria-live="polite"></p>
+          <p class="error" id="e-unidadPlazo" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <details class="ajustes" id="ajustes">
+        <summary>Ajustes opcionales: inflación e impuesto</summary>
+        <div class="campos">
+          <div class="campo">
+            <label class="interruptor"><input type="checkbox" id="inflacionActiva" name="inflacionActiva"> Ver el saldo en pesos de hoy</label>
+            <label for="inflacion">Inflación anual estimada</label>
+            <div class="entrada"><input id="inflacion" name="inflacion" inputmode="decimal" autocomplete="off" aria-describedby="n-inflacion e-inflacion"><span aria-hidden="true">%</span></div>
+            <p class="error" id="e-inflacion" aria-live="polite"></p>
+            <p class="nota" id="n-inflacion">Se supone constante todo el plazo. El saldo se divide entre (1 + inflación) elevado a los años.</p>
+          </div>
+          <div class="campo">
+            <label class="interruptor"><input type="checkbox" id="impuestoActivo" name="impuestoActivo"> Restar un impuesto a los intereses</label>
+            <label for="impuesto">Impuesto sobre los intereses</label>
+            <div class="entrada"><input id="impuesto" name="impuesto" inputmode="decimal" autocomplete="off" aria-describedby="n-impuesto e-impuesto"><span aria-hidden="true">%</span></div>
+            <p class="error" id="e-impuesto" aria-live="polite"></p>
+            <p class="nota" id="n-impuesto">Es una aproximación, no un cálculo fiscal: se resta al final sobre los intereses. En México el ISR se retiene sobre el capital y se ajusta en la declaración anual.</p>
+          </div>
+        </div>
+      </details>
+
+      <div class="acciones">
+        <button type="submit" class="principal">Calcular</button>
+      </div>
+    </form>
+  </section>
+
+  <div id="resultados" hidden>
+    <section class="tarjeta" aria-labelledby="t-resumen">
+      <h2 id="t-resumen">Resumen</h2>
+      <p class="frase" id="frase" aria-live="polite"></p>
+      <dl class="cifras" id="cifras"></dl>
+      <ul class="avisos" id="avisos"></ul>
+      <details class="supuestos">
+        <summary>Cómo se calcula</summary>
+        <p>Con tasa anual nominal <code>j</code> y <code>m</code> capitalizaciones al año, cada aportación gana intereses con la tasa equivalente de su periodo, <code>r = (1 + j/m)<sup>m/k</sup> − 1</code>, con <code>k</code> aportaciones al año. Al final de cada periodo el saldo es <code>S·(1 + r) + A</code>; si aportas al inicio, <code>(S + A)·(1 + r)</code>. La tasa efectiva anual es <code>(1 + j/m)<sup>m</sup> − 1</code>.</p>
+        <p>No se redondea en pasos intermedios; los intereses de cada renglón son la diferencia de acumulados ya redondeados, así la tabla cuadra al centavo. Si el plazo no es un número exacto de periodos, el último tramo solo gana intereses.</p>
+        <p>Para comparar productos reales: <a href="https://simulador.condusef.gob.mx/condusefahorro/">simulador de ahorro e inversión de CONDUSEF</a> y <a href="https://www.banxico.org.mx/waGAT/">calculadora de la GAT de Banxico</a>. Detalle y casos de referencia en <a href="https://github.com/tocaltepetl/calculadoras/blob/main/docs/metodo-compuesto.md">el método de cálculo</a>.</p>
+      </details>
+      <div class="acciones no-imprimir">
+        <button type="button" id="descargarPdf" class="principal">Descargar PDF</button>
+        <button type="button" id="copiarEnlace">Copiar enlace</button>
+        <button type="button" id="imprimir">Imprimir</button>
+        <span class="copiado" id="estadoAcciones" aria-live="polite"></span>
+      </div>
+      <input type="text" id="enlaceManual" class="enlace-manual" readonly hidden aria-label="Enlace para compartir este cálculo">
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-graficas">
+      <h2 id="t-graficas">Cómo crece tu dinero</h2>
+      <div class="graficas">
+        <figure>
+          <figcaption id="c-crecimiento">Saldo en el tiempo: lo que pusiste y lo que ganaste</figcaption>
+          <div class="lienzo" id="g-crecimiento" tabindex="0" aria-describedby="r-crecimiento"></div>
+          <ul class="leyenda"><li class="l-aportado">Lo que pusiste</li><li class="l-ganado">Lo que ganaste</li><li class="l-real" id="l-real" hidden>Saldo en pesos de hoy</li></ul>
+          <p class="resumen-grafica" id="r-crecimiento"></p>
+        </figure>
+      </div>
+      <p class="detalle" id="detalle" aria-live="polite">Toca la gráfica, pasa el puntero o usa las flechas del teclado para ver cada periodo.</p>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-tabla">
+      <h2 id="t-tabla">Tabla</h2>
+      <p class="no-imprimir"><button type="button" id="cambiarDetalle" aria-controls="cuerpo-tabla">Ver por periodo</button></p>
+      <div class="tabla-contenedor">
+        <table>
+          <caption id="c-tabla">Saldo por año</caption>
+          <thead><tr>
+            <th scope="col" id="col-numero">Año</th><th scope="col">Aportación</th><th scope="col">Intereses</th><th scope="col">Intereses acumulados</th><th scope="col">Saldo</th>
+          </tr></thead>
+          <tbody id="cuerpo-tabla"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="tarjeta no-imprimir" aria-labelledby="t-privacidad">
+    <h2 id="t-privacidad">Tus datos</h2>
+    <p>Lo que escribes se queda en tu navegador: no se envía a ningún servidor. El último escenario se guarda solo aquí (y solo en esta dirección del sitio), para que no lo pierdas al recargar.</p>
+    <button type="button" id="borrarGuardado">Borrar lo guardado</button>
+  </section>
+</main>
+
+<footer>
+  <p>Proyecto cívico y no oficial de <a href="https://github.com/tocaltepetl">tocaltepetl</a> · <a href="https://github.com/tocaltepetl/calculadoras">Código abierto</a> (MIT) · Versión <span class="ver">dev</span></p>
+  <p>Contamos visitas con Cloudflare Web Analytics, sin cookies ni datos personales. <a href="https://github.com/tocaltepetl/.github/blob/main/docs/privacidad.md">Cómo cuidamos tu privacidad</a>.</p>
+</footer>
+
+<script src="../js/comun.js"></script>
+<script src="../js/compuesto.js"></script>
+<script src="../js/graficas.js"></script>
+<script src="../js/pdf.js"></script>
+<script src="../js/app-compuesto.js"></script>
+<!-- Cloudflare Web Analytics: visitas sin cookies ni datos personales -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "05f1e13089164a0b824bb84ea67449e1"}'></script>
+</body>
+</html>

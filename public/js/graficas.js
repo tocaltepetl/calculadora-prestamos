@@ -1,7 +1,7 @@
 /*
  * Gráficas de la calculadora: geometría pura (sin DOM) a partir de la tabla de amortización, y
  * dibujo en SVG. La misma geometría la usa el PDF (pdf.js). Funciona en el navegador
- * (window.CreditoGraficas) y en Node (module.exports). Ver research.md R8 y data-model.md,
+ * (window.CreditoGraficas; también la usa interés compuesto) y en Node (module.exports). Ver research.md R8 y data-model.md,
  * Geometria. Además de los campos del modelo, la gráfica de pagos lleva un eje secundario
  * (ejeY2, maximo2) para el interés acumulado.
  */
@@ -95,6 +95,70 @@
     set[total - 1] = true;
     (maximos || []).forEach(function (m) { set[m] = true; });
     return Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+  }
+
+  /** Marcas del eje X por años (interés compuesto): n periodos, k por año. */
+  function marcasAnios(nPuntos, k, aniosPlazo) {
+    var ultimo = nPuntos - 1;
+    var marcas = [];
+    if (aniosPlazo >= 2) {
+      var total = Math.ceil(aniosPlazo - 1e-9);
+      var paso = Math.max(1, pasoRedondo(total, 6));
+      paso = Math.max(1, Math.round(paso));
+      for (var a = paso; a <= total; a += paso) {
+        var x = Math.min(1, (a * k) / ultimo);
+        marcas.push({ x: x, etiqueta: a + (a === paso ? ' año' + (a === 1 ? '' : 's') : '') });
+      }
+      if (marcas.length && marcas[marcas.length - 1].x < 1 && 1 - marcas[marcas.length - 1].x > 0.08) {
+        marcas.push({ x: 1, etiqueta: formatoAnios(aniosPlazo) });
+      }
+      return marcas;
+    }
+    var pasoN = Math.max(1, Math.round(pasoRedondo(ultimo, 5)));
+    for (var i = pasoN; i <= ultimo; i += pasoN) marcas.push({ x: i / ultimo, etiqueta: conMiles(i) });
+    if (!marcas.length || marcas[marcas.length - 1].x < 1) {
+      if (marcas.length && 1 - marcas[marcas.length - 1].x < 0.08) marcas.pop();
+      marcas.push({ x: 1, etiqueta: conMiles(ultimo) });
+    }
+    return marcas;
+  }
+
+  function formatoAnios(a) {
+    return String(Math.round(a * 100) / 100);
+  }
+
+  /**
+   * Interés compuesto: saldo total y lo aportado, apilados (lo ganado es la diferencia), y si hay
+   * inflación, el saldo en pesos de hoy. resultado = calcularCompuesto(); opciones = {inflacion}.
+   */
+  function geometriaCrecimiento(res, opciones) {
+    var o = opciones || {};
+    var periodos = res.periodos;
+    var ultimo = periodos.length - 1;
+    var k = res.periodosPorAnio;
+    var maximo = periodos[ultimo].saldo || 1;
+    var indices = indicesMuestra(periodos.length, [0]);
+    function x(i) { return ultimo ? i / ultimo : 1; }
+    function punto(i, valor) { return { x: x(i), y: Math.max(0, Math.min(1, valor / maximo)), periodo: i }; }
+    var series = [
+      { nombre: 'aportado', puntos: indices.map(function (i) { return punto(i, periodos[i].aportadoAcumulado); }) },
+      { nombre: 'total', puntos: indices.map(function (i) { return punto(i, periodos[i].saldo); }) },
+    ];
+    if (o.inflacion !== null && o.inflacion !== undefined) {
+      series.push({
+        nombre: 'real',
+        puntos: indices.map(function (i) {
+          var anios = Math.min(i / k, res.aniosPlazo);
+          return punto(i, periodos[i].saldo / Math.pow(1 + o.inflacion / 100, anios));
+        }),
+      });
+    }
+    return {
+      series: series,
+      ejeY: marcasY(maximo),
+      ejeX: marcasAnios(periodos.length, k, res.aniosPlazo),
+      maximo: maximo,
+    };
   }
 
   function indiceMaximo(valores) {
@@ -231,6 +295,15 @@
     if (porNombre.acumulado) {
       partes.push('<path d="' + linea(porNombre.acumulado) + '" class="serie-acumulado" fill="none"/>');
     }
+    if (porNombre.total && porNombre.aportado) {
+      partes.push('<path d="' + area(porNombre.total, porNombre.aportado) + '" class="serie-ganado"/>');
+      partes.push('<path d="' + area(porNombre.total, porNombre.aportado) + '" fill="url(#' + id + '-trama)" class="serie-ganado-trama"/>');
+      partes.push('<path d="' + area(porNombre.aportado) + '" class="serie-aportado"/>');
+      partes.push('<path d="' + linea(porNombre.total) + '" class="serie-total" fill="none"/>');
+    }
+    if (porNombre.real) {
+      partes.push('<path d="' + linea(porNombre.real) + '" class="serie-real" fill="none"/>');
+    }
 
     // Guía para la interacción (la página la mueve).
     partes.push('<line class="guia" x1="' + x0 + '" x2="' + x0 + '" y1="' + y0 + '" y2="' + y1 + '" visibility="hidden"/>');
@@ -241,6 +314,7 @@
   return {
     geometriaSaldo: geometriaSaldo,
     geometriaPagos: geometriaPagos,
+    geometriaCrecimiento: geometriaCrecimiento,
     aSvg: aSvg,
     etiquetaPesos: etiquetaPesos,
   };

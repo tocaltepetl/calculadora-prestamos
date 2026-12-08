@@ -124,7 +124,11 @@
     });
     var ul = $('avisos');
     ul.textContent = '';
-    (avisosExtra || []).concat(res.avisos).forEach(function (a) { ul.appendChild(crear('li', '', a)); });
+    (avisosExtra || []).concat(res.avisos).forEach(function (a) {
+      var li = crear('li', '', typeof a === 'string' ? a : undefined);
+      if (typeof a !== 'string') li.appendChild(a);
+      ul.appendChild(li);
+    });
     var sup = $('supuestos');
     sup.textContent = '';
     res.supuestos.forEach(function (s) { sup.appendChild(crear('li', '', s)); });
@@ -352,7 +356,17 @@
 
     var avisosExtra = [];
     var inicial = null;
-    if (window.location.hash.length > 1) {
+    if (/^#c=/.test(window.location.hash)) {
+      // Enlace de la calculadora de interés compuesto: se ofrece abrirlo allá.
+      var aviso = document.createDocumentFragment();
+      aviso.appendChild(document.createTextNode('Ese enlace es de la calculadora de interés compuesto. '));
+      var otra = crear('a', '', 'Ábrelo allá');
+      otra.href = '../interes-compuesto/index.html' + window.location.hash;
+      aviso.appendChild(otra);
+      aviso.appendChild(document.createTextNode('.'));
+      avisosExtra.push(aviso);
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (e) { /* file:// */ }
+    } else if (window.location.hash.length > 1) {
       var desdeEnlace = Core.deFragmento(window.location.hash, porDefecto);
       inicial = desdeEnlace.simulacion;
       if (desdeEnlace.ignorados.length) {

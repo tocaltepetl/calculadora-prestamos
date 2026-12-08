@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcula el costo de tu crédito</title>
+<meta name="description" content="Calcula cuánto pagarás por un préstamo: pago, intereses, tabla de amortización, gráficas y PDF. Cualquier tasa y plazo. Gratis, sin cuenta y sin enviar tus datos.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calcula el costo de tu crédito">
+<meta property="og:description" content="Pago, intereses, tabla de amortización, gráficas y PDF de cualquier préstamo. Sin cuenta y sin enviar tus datos.">
+<meta property="og:image" content="https://calculadoras.tocaltepetl.org/og.png">
+<meta property="og:url" content="https://calculadoras.tocaltepetl.org/credito/">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../estilos.css">
+</head>
+<body>
+<nav class="navegacion" aria-label="Calculadoras">
+  <a href="../index.html">Inicio</a> · <a href="index.html" aria-current="page">Crédito</a> · <a href="../interes-compuesto/index.html">Interés compuesto</a>
+</nav>
+<header>
+  <h1>Calcula el costo de tu crédito</h1>
+  <p class="lema">Cuánto pagarás en cada pago, cuánto en total y cuánto de eso son intereses. Con cualquier tasa y plazo.</p>
+  <p class="aviso-oficial"><strong>No es oficial ni asesoría financiera.</strong> No está afiliada a ningún banco, financiera ni dependencia de gobierno. Es una estimación: valen las condiciones de tu contrato.</p>
+</header>
+
+<main>
+  <section class="tarjeta" aria-labelledby="t-datos">
+    <h2 id="t-datos">Tu crédito</h2>
+    <form id="formulario" novalidate>
+      <div class="campos">
+        <div class="campo">
+          <label for="monto">Monto del crédito</label>
+          <div class="entrada"><span aria-hidden="true">$</span><input id="monto" name="monto" inputmode="decimal" autocomplete="off" aria-describedby="e-monto"></div>
+          <p class="error" id="e-monto" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="tasaAnual">Tasa de interés anual</label>
+          <div class="entrada"><input id="tasaAnual" name="tasaAnual" inputmode="decimal" autocomplete="off" aria-describedby="a-tasa e-tasaAnual"><span aria-hidden="true">%</span></div>
+          <p class="ayuda" id="a-tasa">La tasa anual de tu contrato, sin IVA (no el CAT).</p>
+          <p class="error" id="e-tasaAnual" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="periodicidad">Forma de pago</label>
+          <select id="periodicidad" name="periodicidad" aria-describedby="e-periodicidad">
+            <option value="semanal">Semanal</option>
+            <option value="catorcenal">Catorcenal</option>
+            <option value="quincenal">Quincenal</option>
+            <option value="mensual">Mensual</option>
+          </select>
+          <p class="error" id="e-periodicidad" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <fieldset aria-describedby="a-plazo e-plazo e-unidadPlazo">
+            <legend>Plazo</legend>
+            <div class="plazo">
+              <label class="solo-lector" for="plazo">Plazo (número)</label>
+              <input id="plazo" name="plazo" inputmode="decimal" autocomplete="off">
+              <label class="solo-lector" for="unidadPlazo">Unidad del plazo</label>
+              <select id="unidadPlazo" name="unidadPlazo">
+                <option value="pagos">pagos</option>
+                <option value="meses">meses</option>
+                <option value="anios">años</option>
+              </select>
+            </div>
+          </fieldset>
+          <p class="ayuda" id="a-plazo">El que tú quieras: por ejemplo 18 meses, 3.5 años o 30 pagos.</p>
+          <p class="error" id="e-plazo" aria-live="polite"></p>
+          <p class="error" id="e-unidadPlazo" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="fechaDisposicion">Fecha en que recibes el dinero</label>
+          <input id="fechaDisposicion" name="fechaDisposicion" type="date" min="1990-01-01" max="2100-12-31" aria-describedby="e-fechaDisposicion">
+          <p class="error" id="e-fechaDisposicion" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <details class="ajustes" id="ajustes">
+        <summary>Ajustes opcionales: IVA y comisión por apertura</summary>
+        <div class="campos">
+          <div class="campo">
+            <label class="interruptor"><input type="checkbox" id="ivaActivo" name="ivaActivo"> Incluir IVA sobre intereses</label>
+            <label for="ivaTasa">Tasa de IVA</label>
+            <div class="entrada"><input id="ivaTasa" name="ivaTasa" inputmode="decimal" autocomplete="off" aria-describedby="n-iva e-iva.tasa"><span aria-hidden="true">%</span></div>
+            <p class="error" id="e-iva.tasa" aria-live="polite"></p>
+            <p class="nota" id="n-iva"></p>
+          </div>
+          <div class="campo">
+            <label for="comisionTipo">Comisión por apertura</label>
+            <select id="comisionTipo" name="comisionTipo" aria-describedby="e-comision.tipo">
+              <option value="ninguna">Sin comisión</option>
+              <option value="porcentaje">Porcentaje del monto</option>
+              <option value="monto">Cantidad fija</option>
+            </select>
+            <p class="error" id="e-comision.tipo" aria-live="polite"></p>
+            <label for="comisionValor" id="l-comisionValor">Valor de la comisión</label>
+            <input id="comisionValor" name="comisionValor" inputmode="decimal" autocomplete="off" aria-describedby="n-comision e-comision.valor">
+            <p class="error" id="e-comision.valor" aria-live="polite"></p>
+            <p class="nota" id="n-comision">Se paga al recibir el crédito. Si el IVA está activo, también causa IVA.</p>
+          </div>
+        </div>
+      </details>
+
+      <div class="acciones">
+        <button type="submit" class="principal">Calcular</button>
+      </div>
+    </form>
+  </section>
+
+  <div id="resultados" hidden>
+    <section class="tarjeta" aria-labelledby="t-resumen">
+      <h2 id="t-resumen">Resumen</h2>
+      <p class="frase" id="frase" aria-live="polite"></p>
+      <dl class="cifras" id="cifras"></dl>
+      <ul class="avisos" id="avisos"></ul>
+      <details class="supuestos">
+        <summary>Cómo se calcula</summary>
+        <ul id="supuestos"></ul>
+        <p>Con pagos fijos, el pago es <code>P·r / (1 − (1 + r)<sup>−n</sup>)</code>, con P el monto, r la tasa por periodo y n el número de pagos. Cada pago se redondea a centavos y el último se ajusta para que el saldo termine en $0.00; por eso el resultado puede diferir por centavos de otros simuladores que no redondean. Detalle y casos de referencia en <a href="https://github.com/tocaltepetl/calculadoras/blob/main/docs/metodo.md">el método de cálculo</a>.</p>
+      </details>
+      <div class="acciones no-imprimir">
+        <button type="button" id="descargarPdf" class="principal">Descargar PDF</button>
+        <button type="button" id="copiarEnlace">Copiar enlace</button>
+        <button type="button" id="imprimir">Imprimir</button>
+        <span class="copiado" id="estadoAcciones" aria-live="polite"></span>
+      </div>
+      <input type="text" id="enlaceManual" class="enlace-manual" readonly hidden aria-label="Enlace para compartir este cálculo">
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-graficas">
+      <h2 id="t-graficas">Cómo avanza tu crédito</h2>
+      <div class="graficas">
+        <figure>
+          <figcaption id="c-saldo">Saldo que te falta pagar</figcaption>
+          <div class="lienzo" id="g-saldo" tabindex="0" aria-describedby="r-saldo"></div>
+          <ul class="leyenda"><li class="l-saldo">Saldo por pagar</li></ul>
+          <p class="resumen-grafica" id="r-saldo"></p>
+        </figure>
+        <figure>
+          <figcaption id="c-pagos">De cada pago: interés y capital</figcaption>
+          <div class="lienzo" id="g-pagos" tabindex="0" aria-describedby="r-pagos"></div>
+          <ul class="leyenda"><li class="l-interes" id="l-interes">Interés</li><li class="l-capital">Capital (lo que baja tu deuda)</li><li class="l-acumulado">Interés acumulado (eje derecho)</li></ul>
+          <p class="resumen-grafica" id="r-pagos"></p>
+        </figure>
+      </div>
+      <p class="detalle" id="detalle" aria-live="polite">Toca una gráfica, pasa el puntero o usa las flechas del teclado para ver cada pago.</p>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-tabla">
+      <h2 id="t-tabla">Tabla de amortización</h2>
+      <div class="tabla-contenedor">
+        <table>
+          <caption id="c-tabla">Pagos del crédito</caption>
+          <thead><tr id="encabezado-tabla"></tr></thead>
+          <tbody id="cuerpo-tabla"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="tarjeta no-imprimir" aria-labelledby="t-privacidad">
+    <h2 id="t-privacidad">Tus datos</h2>
+    <p>Lo que escribes se queda en tu navegador: no se envía a ningún servidor. La última simulación se guarda solo aquí, para que no la pierdas al recargar.</p>
+    <button type="button" id="borrarGuardado">Borrar lo guardado</button>
+  </section>
+</main>
+
+<footer>
+  <p>Proyecto cívico y no oficial de <a href="https://github.com/tocaltepetl">tocaltepetl</a> · <a href="https://github.com/tocaltepetl/calculadoras">Código abierto</a> (MIT) · Versión <span class="ver">dev</span></p>
+  <p>Contamos visitas con Cloudflare Web Analytics, sin cookies ni datos personales. <a href="https://github.com/tocaltepetl/.github/blob/main/docs/privacidad.md">Cómo cuidamos tu privacidad</a>.</p>
+</footer>
+
+<script src="../js/datos.js"></script>
+<script src="../js/comun.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/graficas.js"></script>
+<script src="../js/pdf.js"></script>
+<script src="../js/app.js"></script>
+<!-- Cloudflare Web Analytics: visitas sin cookies ni datos personales -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "05f1e13089164a0b824bb84ea67449e1"}'></script>
+</body>
+</html>
