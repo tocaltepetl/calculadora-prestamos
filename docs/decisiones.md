@@ -144,3 +144,17 @@ Segunda calculadora en el mismo sitio (feature `specs/002-interes-compuesto/`).
   Los enlaces viejos (`/#v=1…`) los lleva la portada a `credito/`.
 - **Worker con el mismo nombre interno** (`calculadora-prestamos`): renombrarlo crea otro Worker
   y obliga a mover a mano el dominio ya publicado. No se ve en ningún lado.
+
+## Buscadores (2026-12-08)
+
+El sitio no aparecía en buscadores: no había `noindex` ni `Disallow`, pero faltaban
+`sitemap.xml` y `<link rel="canonical">`.
+
+- **`robots.txt` y `sitemap.xml`** en `public/`, con las tres páginas (portada, crédito e interés
+  compuesto). Sin `<lastmod>` para que no se quede viejo. Cloudflare antepone sus comentarios de
+  «content signals» al `robots.txt`.
+- **Canonical en `calculadoras.tocaltepetl.org`**, igual que `og:url`. El dominio anterior sigue
+  sirviendo las mismas páginas (no redirige, ver «Interés compuesto»), así que el canonical evita
+  que los buscadores las cuenten dos veces.
+- **Alta en Search Console y Bing Webmaster Tools**: la hace el mantenedor con su cuenta, como
+  propiedad de dominio `tocaltepetl.org`.

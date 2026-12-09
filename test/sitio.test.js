@@ -27,6 +27,18 @@ test('cada página tiene beacon, aviso no oficial, versión, og:image y navegaci
   }
 });
 
+test('canonical, og:url y sitemap con el dominio principal', () => {
+  const mapa = leer('sitemap.xml');
+  for (const p of PAGINAS) {
+    const url = 'https://calculadoras.tocaltepetl.org/' + p.replace(/index\.html$/, '');
+    const h = leer(p);
+    assert.ok(h.includes(`<link rel="canonical" href="${url}">`), p);
+    assert.ok(h.includes(`<meta property="og:url" content="${url}">`), p);
+    assert.ok(mapa.includes(`<loc>${url}</loc>`), p);
+  }
+  assert.match(leer('robots.txt'), /^Sitemap: https:\/\/calculadoras\.tocaltepetl\.org\/sitemap\.xml$/m);
+});
+
 test('404 con beacon, aviso y enlaces a las tres páginas', () => {
   const h = leer('404.html');
   assert.match(h, /cloudflareinsights/);
